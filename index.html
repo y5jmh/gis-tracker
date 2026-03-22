@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f1f0f">
+<meta name="description" content="GIS Career Change Tracker — IT to Cartography, NZ">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GIS Tracker">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>GIS Career Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a160a;
+  --bg2: #111f11;
+  --bg3: #162016;
+  --card: #1a2a1a;
+  --border: #2a3f2a;
+  --border2: #3a5a3a;
+  --text: #d4e8d4;
+  --text2: #8aab8a;
+  --text3: #5a7a5a;
+  --accent: #5dff7a;
+  --accent2: #2ab84a;
+  --accent-dim: rgba(93,255,122,0.12);
+  --amber: #ffb347;
+  --amber-dim: rgba(255,179,71,0.12);
+  --info: #5ab4ff;
+  --info-dim: rgba(90,180,255,0.12);
+  --danger: #ff6b6b;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'Syne', sans-serif; overflow-x: hidden; }
+
+/* Layout */
+.app { display: flex; flex-direction: column; min-height: 100vh; max-width: 600px; margin: 0 auto; }
+.header { padding: 1.5rem 1.25rem 1rem; border-bottom: 1px solid var(--border); }
+.header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+.logo { display: flex; align-items: center; gap: 10px; }
+.logo-icon { width: 32px; height: 32px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.logo-icon svg { width: 18px; height: 18px; fill: var(--bg); }
+h1 { font-size: 18px; font-weight: 700; color: var(--text); letter-spacing: -0.3px; }
+.header-sub { font-size: 12px; color: var(--text3); font-family: 'DM Mono', monospace; letter-spacing: 0.5px; }
+
+/* Progress */
+.progress-section { padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); }
+.progress-meta { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.progress-label { font-size: 12px; color: var(--text3); font-family: 'DM Mono', monospace; }
+.progress-pct { font-size: 22px; font-weight: 700; color: var(--accent); font-family: 'DM Mono', monospace; }
+.progress-bar { height: 6px; background: var(--bg3); border-radius: 100px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--accent); border-radius: 100px; transition: width 0.5s cubic-bezier(0.4,0,0.2,1); }
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.stat { background: var(--bg3); border-radius: var(--radius-sm); padding: 10px 12px; text-align: center; }
+.stat-val { font-size: 20px; font-weight: 700; color: var(--text); font-family: 'DM Mono', monospace; }
+.stat-lbl { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.8px; margin-top: 2px; }
+
+/* Tabs */
+.tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); }
+.tab { flex: 1; padding: 12px 8px; font-size: 13px; font-weight: 500; color: var(--text3); background: none; border: none; cursor: pointer; transition: color 0.2s; position: relative; font-family: 'Syne', sans-serif; }
+.tab.active { color: var(--accent); }
+.tab.active::after { content: ''; position: absolute; bottom: -1px; left: 20%; right: 20%; height: 2px; background: var(--accent); border-radius: 2px 2px 0 0; }
+
+/* Content */
+.content { flex: 1; overflow-y: auto; padding: 1rem 1.25rem; }
+.section { display: none; }
+.section.active { display: block; }
+
+/* Milestones */
+.phase-label { font-size: 10px; color: var(--text3); font-family: 'DM Mono', monospace; text-transform: uppercase; letter-spacing: 1px; margin: 1rem 0 0.5rem; }
+.phase-label:first-child { margin-top: 0; }
+.milestone { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; margin-bottom: 8px; display: flex; gap: 12px; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+.milestone:hover { border-color: var(--border2); }
+.milestone.done { opacity: 0.5; }
+.milestone.done .m-title { text-decoration: line-through; }
+.check-btn { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--border2); background: none; cursor: pointer; flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.check-btn.checked { background: var(--accent); border-color: var(--accent); }
+.check-btn.checked::after { content: ''; display: block; width: 6px; height: 10px; border: 2px solid var(--bg); border-top: none; border-left: none; transform: rotate(45deg) translateY(-1px); }
+.m-body { flex: 1; min-width: 0; }
+.m-title { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+.m-desc { font-size: 12px; color: var(--text3); line-height: 1.5; }
+.m-tag { display: inline-block; font-size: 10px; font-family: 'DM Mono', monospace; padding: 2px 7px; border-radius: 4px; margin-top: 6px; }
+.tag-now { background: var(--accent-dim); color: var(--accent); }
+.tag-next { background: var(--amber-dim); color: var(--amber); }
+.tag-later { background: var(--bg3); color: var(--text3); }
+
+/* AI Section */
+.ai-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; margin-bottom: 1rem; }
+.ai-card-label { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 10px; }
+textarea { width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text); font-family: 'Syne', sans-serif; font-size: 14px; padding: 10px 12px; resize: vertical; min-height: 80px; outline: none; transition: border-color 0.2s; }
+textarea:focus { border-color: var(--border2); }
+textarea::placeholder { color: var(--text3); }
+.ai-btn { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 8px 16px; background: var(--accent-dim); border: 1px solid var(--accent2); border-radius: var(--radius-sm); color: var(--accent); font-size: 13px; font-weight: 500; font-family: 'Syne', sans-serif; cursor: pointer; transition: background 0.2s; }
+.ai-btn:hover { background: rgba(93,255,122,0.2); }
+.ai-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.ai-response { margin-top: 12px; padding: 12px; background: var(--bg3); border-radius: var(--radius-sm); border-left: 3px solid var(--accent2); font-size: 13px; color: var(--text2); line-height: 1.7; white-space: pre-wrap; display: none; }
+.ai-response.visible { display: block; }
+.spinner { width: 14px; height: 14px; border: 2px solid var(--accent2); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Notes */
+.note-entry { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.875rem 1rem; margin-bottom: 8px; }
+.note-date { font-size: 10px; color: var(--text3); font-family: 'DM Mono', monospace; margin-bottom: 4px; }
+.note-text { font-size: 13px; color: var(--text2); line-height: 1.6; }
+.no-notes { font-size: 13px; color: var(--text3); text-align: center; padding: 2rem 0; }
+
+/* Install banner */
+.install-banner { margin: 0 1.25rem 1rem; background: var(--info-dim); border: 1px solid rgba(90,180,255,0.25); border-radius: var(--radius); padding: 0.875rem 1rem; display: flex; align-items: center; gap: 10px; }
+.install-banner p { font-size: 12px; color: var(--info); flex: 1; line-height: 1.5; }
+.install-btn { font-size: 12px; padding: 6px 12px; background: var(--info-dim); border: 1px solid rgba(90,180,255,0.4); border-radius: var(--radius-sm); color: var(--info); cursor: pointer; white-space: nowrap; font-family: 'Syne', sans-serif; }
+#install-banner { display: none; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-top">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+        </div>
+        <h1>GIS Tracker</h1>
+      </div>
+    </div>
+    <div class="header-sub">IT/VoIP → Cartography &amp; Spatial Systems · NZ</div>
+  </div>
+
+  <div id="install-banner" class="install-banner">
+    <p>Install this app on your home screen for quick access anytime.</p>
+    <button class="install-btn" onclick="installApp()">Install</button>
+  </div>
+
+  <div class="progress-section">
+    <div class="progress-meta">
+      <span class="progress-label">Overall progress</span>
+      <span class="progress-pct" id="pct">0%</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    <div class="stats-row">
+      <div class="stat"><div class="stat-val" id="done-count">0</div><div class="stat-lbl">Done</div></div>
+      <div class="stat"><div class="stat-val" id="rem-count">9</div><div class="stat-lbl">Remaining</div></div>
+      <div class="stat"><div class="stat-val" id="phase-count">1</div><div class="stat-lbl">Phase</div></div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('milestones', this)">Milestones</button>
+    <button class="tab" onclick="showTab('checkin', this)">AI Advisor</button>
+    <button class="tab" onclick="showTab('notes', this)">Notes</button>
+  </div>
+
+  <div class="content">
+    <div id="milestones" class="section active">
+      <div id="milestone-list"></div>
+    </div>
+
+    <div id="checkin" class="section">
+      <div class="ai-card">
+        <div class="ai-card-label">Progress check-in</div>
+        <textarea id="checkin-input" placeholder="What have you been working on? e.g. completed 3 QGIS lessons, watched ArcGIS Pro intro..."></textarea>
+        <button class="ai-btn" id="checkin-btn" onclick="doCheckin()">
+          <span>Get feedback</span>
+          <span>↗</span>
+        </button>
+        <div class="ai-response" id="checkin-response"></div>
+      </div>
+      <div class="ai-card">
+        <div class="ai-card-label">Ask the advisor</div>
+        <textarea id="ask-input" placeholder="Ask anything — e.g. Should I focus on QGIS or ArcGIS first? What NZ councils are hiring?"></textarea>
+        <button class="ai-btn" id="ask-btn" onclick="doAsk()">
+          <span>Ask</span>
+          <span>↗</span>
+        </button>
+        <div class="ai-response" id="ask-response"></div>
+      </div>
+    </div>
+
+    <div id="notes" class="section">
+      <div class="ai-card">
+        <div class="ai-card-label">Add a note</div>
+        <textarea id="note-input" placeholder="Resources, ideas, links, reflections..."></textarea>
+        <button class="ai-btn" onclick="addNote()">Save note</button>
+      </div>
+      <div id="notes-list"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const MILESTONES = [
+  { id:1, title:"Set up QGIS", desc:"Download and install QGIS. Open a NZ basemap and explore the interface.", tag:"now", phase:"Getting started" },
+  { id:2, title:"Complete Esri free intro course", desc:"Work through learn.arcgis.com — beginner lesson like 'Mapping your neighbourhood'.", tag:"now", phase:"Getting started" },
+  { id:3, title:"Complete a Udemy ArcGIS Pro course", desc:"Buy a beginner ArcGIS Pro course (watch for sales — often under $20 NZD).", tag:"now", phase:"Learning" },
+  { id:4, title:"Map a NZ transport dataset", desc:"Download LINZ or Waka Kotahi open data and produce your first real map.", tag:"next", phase:"Practice" },
+  { id:5, title:"Sit Esri ArcGIS Pro Foundation exam", desc:"Book via Pearson VUE. ~$150–200 USD. Demonstrates core competency to employers.", tag:"next", phase:"Certification" },
+  { id:6, title:"Apply for PreGISP credential", desc:"GISCI entry-level credential for career changers. $125 USD, no experience required.", tag:"next", phase:"Certification" },
+  { id:7, title:"Build a portfolio project", desc:"Create 2–3 maps on topics you care about — NZ highways, urban growth, transport networks.", tag:"later", phase:"Portfolio" },
+  { id:8, title:"Apply for GIS technician roles", desc:"Target councils, Waka Kotahi, WSP, Beca, or forestry companies. Lean on your IT background.", tag:"later", phase:"Job search" },
+  { id:9, title:"Sit Esri ArcGIS Pro Associate exam", desc:"Next certification level after foundation. Significantly improves employability.", tag:"later", phase:"Certification" },
+];
+
+let state = JSON.parse(localStorage.getItem('gis_tracker_v2') || '{"done":[],"notes":[]}');
+function save() { localStorage.setItem('gis_tracker_v2', JSON.stringify(state)); }
+
+function renderMilestones() {
+  const list = document.getElementById('milestone-list');
+  list.innerHTML = '';
+  let lastPhase = '';
+  MILESTONES.forEach(m => {
+    if (m.phase !== lastPhase) {
+      const ph = document.createElement('div');
+      ph.className = 'phase-label';
+      ph.textContent = m.phase;
+      list.appendChild(ph);
+      lastPhase = m.phase;
+    }
+    const done = state.done.includes(m.id);
+    const div = document.createElement('div');
+    div.className = 'milestone' + (done ? ' done' : '');
+    div.innerHTML = `
+      <button class="check-btn ${done?'checked':''}" onclick="event.stopPropagation();toggleMilestone(${m.id})"></button>
+      <div class="m-body">
+        <div class="m-title">${m.title}</div>
+        <div class="m-desc">${m.desc}</div>
+        <span class="m-tag tag-${m.tag}">${m.tag==='now'?'Start now':m.tag==='next'?'Up next':'Later'}</span>
+      </div>`;
+    div.onclick = () => toggleMilestone(m.id);
+    list.appendChild(div);
+  });
+  updateStats();
+}
+
+function toggleMilestone(id) {
+  if (state.done.includes(id)) state.done = state.done.filter(x=>x!==id);
+  else state.done.push(id);
+  save();
+  renderMilestones();
+}
+
+function updateStats() {
+  const done = state.done.length;
+  const total = MILESTONES.length;
+  const pct = Math.round((done/total)*100);
+  document.getElementById('done-count').textContent = done;
+  document.getElementById('rem-count').textContent = total - done;
+  document.getElementById('pct').textContent = pct + '%';
+  document.getElementById('progress-fill').style.width = pct + '%';
+  const phases = ['Getting started','Learning','Practice','Certification','Portfolio','Job search'];
+  const donePhases = new Set(MILESTONES.filter(m=>state.done.includes(m.id)).map(m=>m.phase));
+  const currentPhase = phases.findIndex(p => !donePhases.has(p) || p === phases[phases.length-1]);
+  document.getElementById('phase-count').textContent = Math.max(1, currentPhase + 1) + '/' + phases.length;
+}
+
+function showTab(name, btn) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(name).classList.add('active');
+  btn.classList.add('active');
+}
+
+function getProgressSummary() {
+  const done = MILESTONES.filter(m=>state.done.includes(m.id)).map(m=>m.title);
+  const pending = MILESTONES.filter(m=>!state.done.includes(m.id)).map(m=>m.title);
+  return `Completed: ${done.length>0?done.join(', '):'none yet'}. Still to do: ${pending.slice(0,4).join(', ')}${pending.length>4?' and more':''}`;
+}
+
+async function callClaude(prompt, responseEl, btn) {
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div><span>Thinking...</span>';
+  responseEl.textContent = '';
+  responseEl.classList.add('visible');
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        messages: [{ role: "user", content: prompt }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.find(b=>b.type==='text')?.text || "Couldn't get a response — check your connection.";
+    responseEl.textContent = text;
+  } catch(e) {
+    responseEl.textContent = "Something went wrong. Make sure you're connected to the internet.";
+  }
+  btn.disabled = false;
+  btn.innerHTML = '<span>Done</span>';
+}
+
+function doCheckin() {
+  const input = document.getElementById('checkin-input').value.trim();
+  if (!input) return;
+  const prompt = `You are a career advisor helping someone transition from IT/VoIP (MSP background, strong networking skills) to GIS/Cartography in New Zealand. Their interests: infrastructure, urban planning, transport systems, highway design, and mapping.\n\nMilestone progress: ${getProgressSummary()}\n\nThey say: "${input}"\n\nGive a short, warm, practical check-in response (3–5 sentences). Acknowledge what they've done, give one specific piece of encouragement or advice, and suggest one concrete next action. Be direct, not generic.`;
+  callClaude(prompt, document.getElementById('checkin-response'), document.getElementById('checkin-btn'));
+}
+
+function doAsk() {
+  const input = document.getElementById('ask-input').value.trim();
+  if (!input) return;
+  const prompt = `You are a career advisor helping someone transition from IT/VoIP (MSP background, strong networking skills) to GIS/Cartography in New Zealand. Their interests: infrastructure, urban planning, transport systems, highway design, and mapping. Progress: ${getProgressSummary()}\n\nQuestion: "${input}"\n\nAnswer helpfully and concisely, tailored to their background and NZ context.`;
+  callClaude(prompt, document.getElementById('ask-response'), document.getElementById('ask-btn'));
+}
+
+function addNote() {
+  const input = document.getElementById('note-input');
+  const text = input.value.trim();
+  if (!text) return;
+  const date = new Date().toLocaleDateString('en-NZ', {day:'numeric',month:'short',year:'numeric'});
+  state.notes.unshift({ text, date });
+  save();
+  input.value = '';
+  renderNotes();
+}
+
+function renderNotes() {
+  const list = document.getElementById('notes-list');
+  if (state.notes.length === 0) {
+    list.innerHTML = '<div class="no-notes">No notes yet.</div>';
+    return;
+  }
+  list.innerHTML = state.notes.map(n=>`
+    <div class="note-entry">
+      <div class="note-date">${n.date}</div>
+      <div class="note-text">${n.text}</div>
+    </div>`).join('');
+}
+
+// PWA install
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-banner').style.display = 'flex';
+});
+function installApp() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => {
+      deferredPrompt = null;
+      document.getElementById('install-banner').style.display = 'none';
+    });
+  }
+}
+window.addEventListener('appinstalled', () => {
+  document.getElementById('install-banner').style.display = 'none';
+});
+
+renderMilestones();
+renderNotes();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
+</script>
+</body>
+</html>
